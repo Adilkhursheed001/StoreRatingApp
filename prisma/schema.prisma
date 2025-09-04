@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url = "mysql://root:password@127.0.0.1:3306/storerating"
+}
+
+
+
+  model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  address   String   @db.VarChar(400)
+  password  String
+  role      String   // "USER" or "STORE_OWNER"
+  ratings   Rating[]
+  stores    Store[]  @relation("UserStores") // same relation name as in Store
+}
+
+model Store {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(100)
+  address   String   @db.VarChar(400)
+  ratings   Rating[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ownerId   Int
+  owner     User     @relation("UserStores", fields: [ownerId], references: [id])
+}
+
+model Rating {
+  id        Int      @id @default(autoincrement())
+  score     Int
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  store     Store    @relation(fields: [storeId], references: [id])
+  storeId   Int
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  USER
+  STORE_OWNER
+}
+
+
+
